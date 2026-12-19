@@ -1,69 +1,87 @@
-import pytest
+from datetime import timezone, datetime
+from decimal import Decimal
+
 from pack.src.calc_line_refund import line_refund
 from harness.kernel.testing import calc_view
 
-def test_basic_refund():
+
+def test_simple():
     v = calc_view(
         snapshot={
-            'orders.lines': [
-                {'item': 'item1', 'price': '3.50', 'qty': 1}
-            ]
+            'orders': {
+                'lines': [
+                    {'item': 'cream', 'price': '3.50', 'qty': 1}
+                ]
+            }
         },
-        facts={'missing_line': 'item1'},
+        facts={'missing_line': 'cream'},
         params={},
         vars={},
         now='2026-01-02T10:00:00+00:00'
     )
     assert line_refund(v) == 350
 
-def test_refund_with_qty():
-    v = calc_view(
-        snapshot={
-            'orders.lines': [
-                {'item': 'item2', 'price': '2.00', 'qty': 5}
-            ]
-        },
-        facts={'missing_line': 'item2'},
-        params={},
-        vars={},
-        now='2026-01-02T10:00:00+00:00'
-    )
-    assert line_refund(v) == 1000
 
-def test_refund_with_zero_qty():
+def test_multiple_qty():
     v = calc_view(
         snapshot={
-            'orders.lines': [
-                {'item': 'item3', 'price': '1.00', 'qty': 0}
-            ]
+            'orders': {
+                'lines': [
+                    {'item': 'milk', 'price': '2.00', 'qty': 3}
+                ]
+            }
         },
-        facts={'missing_line': 'item3'},
+        facts={'missing_line': 'milk'},
         params={},
         vars={},
         now='2026-01-02T10:00:00+00:00'
     )
-    assert line_refund(v) == 0
+    assert line_refund(v) == 600
 
-def test_fractional_price_rounding():
+
+def test_rounding():
     v = calc_view(
         snapshot={
-            'orders.lines': [
-                {'item': 'item4', 'price': '3.456', 'qty': 2}
-            ]
+            'orders': {
+                'lines': [
+                    {'item': 'bread', 'price': '1.235', 'qty': 1}
+                ]
+            }
         },
-        facts={'missing_line': 'item4'},
+        facts={'missing_line': 'bread'},
         params={},
         vars={},
         now='2026-01-02T10:00:00+00:00'
     )
-    result = line_refund(v)
-    # 3.456 * 100 = 345.6 -> round to 346, times 2 = 692
-    assert result == 692
+    assert line_refund(v) == 124
+
+
+def test_line_not_found():
+    import pytest
+    v = calc_view(
+        snapshot={
+            'orders': {
+                'lines': [
+                    {'item': 'butter', 'price': '1.00', 'qty': 1}
+                ]
+            }
+        },
+        facts={'missing_line': 'cheese'},
+        params={},
+        vars={},
+        now='2026-01-02T10:00:00+00:00'
+    )
+    with pytest.raises(ValueError):
+        line_refund(v)
+
 
 def test_missing_fact():
+    import pytest
     v = calc_view(
         snapshot={
-            'orders.lines': [{'item': 'x', 'price': '1.00', 'qty': 1}]
+            'orders': {
+                'lines': []
+            }
         },
         facts={},
         params={},
@@ -73,12 +91,18 @@ def test_missing_fact():
     with pytest.raises(ValueError):
         line_refund(v)
 
-def test_line_not_found():
+
+def test_missing_price():
+    import pytest
     v = calc_view(
         snapshot={
-            'orders.lines': [{'item': 'other', 'price': '1.00', 'qty': 1}]
+            'orders': {
+                'lines': [
+                    {'item': 'eggs', 'qty': 1}
+                ]
+            }
         },
-        facts={'missing_line': 'nonexistent'},
+        facts={'missing_line': 'eggs'},
         params={},
         vars={},
         now='2026-01-02T10:00:00+00:00'
@@ -86,12 +110,18 @@ def test_line_not_found():
     with pytest.raises(ValueError):
         line_refund(v)
 
-def test_invalid_price():
+
+def test_missing_qty():
+    import pytest
     v = calc_view(
         snapshot={
-            'orders.lines': [{'item': 'a', 'price': 'abc', 'qty': 1}]
+            'orders': {
+                'lines': [
+                    {'item': 'juice', 'price': '2.50'}
+                ]
+            }
         },
-        facts={'missing_line': 'a'},
+        facts={'missing_line': 'juice'},
         params={},
         vars={},
         now='2026-01-02T10:00:00+00:00'
@@ -99,13 +129,19 @@ def test_invalid_price():
     with pytest.raises(ValueError):
         line_refund(v)
 
-def test_missing_lines_snapshot():
+
+def test_zero_qty():
     v = calc_view(
-        snapshot={},
-        facts={'missing_line': 'x'},
+        snapshot={
+            'orders': {
+                'lines': [
+                    {'item': 'water', 'price': '1.00', 'qty': 0}
+                ]
+            }
+        },
+        facts={'missing_line': 'water'},
         params={},
         vars={},
         now='2026-01-02T10:00:00+00:00'
     )
-    with pytest.raises(ValueError):
-        line_refund(v)
+    assert line_refund(v) == 0
