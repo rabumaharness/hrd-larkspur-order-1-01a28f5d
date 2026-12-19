@@ -1,8 +1,9 @@
 Refund for order {order_id}: Refund for order {{order_id}}
-address_changed: Thanks, we've updated your address. {cites}
-approval_hold: Hi {name}, your request for {amount:money} needs approval.
-ask_photo: Please send a photo of the spoiled item so we can help. {cites}
+address_changed: We updated your address before the cutoff.
+approval_hold: '{name}, your refund of {amount:money} needs approval.'
+ask_photo: Please send a photo of the spoiled item. No refund will be issued yet.
 handoff_note: 'Note: {reason}'
-missing_refund: We've refunded the missing item at the meal price. {cites}
-packing_report_summary: Packing report summary.
-spoiled_credit: We've added store credit for the spoiled meal. {cites}
+missing_refund: We're refunding the missing item. For amounts over $20.00, Aoife will
+  approve it.
+packing_report_summary: Packing completed.
+spoiled_refund: We've refunded the spoiled meal to your card.
