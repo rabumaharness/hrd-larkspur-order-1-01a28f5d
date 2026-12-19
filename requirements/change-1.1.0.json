@@ -1,0 +1,22 @@
+{
+ "changed": {
+  "approvals": [
+   "comparison"
+  ],
+  "bindings": [
+   "refund"
+  ],
+  "params": [
+   "cutoffs",
+   "refund_approval_limit"
+  ],
+  "rules": [
+   "r_address_ok",
+   "r_missing_refund",
+   "r_spoiled_credit",
+   "r_subs_hand"
+  ]
+ },
+ "class": "code",
+ "data_release": false
+}

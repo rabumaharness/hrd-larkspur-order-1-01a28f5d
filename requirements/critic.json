@@ -1,10 +1,6 @@
 {
  "issues": [
-  "warn: 10 interview ids removed from cites",
-  "warn: rule r_duplicate: replies come before the merge, which closes the item",
   "warn: fact 'pause_weeks' is defined but never used",
-  "warn: default: effect refund: required argument reason of payments_refund has no source; set to 'refund' (D79 marked default, check it)",
-  "warn: default: effect credit: required argument reason of payments_issue_credit has no source; set to 'credit' (D79 marked default, check it)",
   "warn: rule r_office cites nothing",
   "warn: rule r_duplicate cites nothing",
   "warn: rule r_address_ok cites nothing",
@@ -16,12 +12,6 @@
   "warn: rule r_catch cites nothing"
  ],
  "model": "or-claude-sonnet-5.5",
- "repaired": 2,
- "sections": {
-  "calls": 3,
-  "frame_repaired": false,
-  "jobs_dropped": false,
-  "rules_default": null,
-  "rules_repaired": true
- }
+ "repaired": 0,
+ "sections": {}
 }

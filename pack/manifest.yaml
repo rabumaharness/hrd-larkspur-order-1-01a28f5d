@@ -130,9 +130,9 @@ bindings:
     args:
       order_id: $snap.ticket.order_id
       amount: $amount
-      reason: refund
+      reason: missing or spoiled item
       idempotency_key: $idem
-    cap: payments.remaining
+    cap: payments.paid
   credit:
     tool: payments_issue_credit
     args:

@@ -1,4 +1,4 @@
-version: 1.0.0
+version: 1.1.0
 client:
   name: Larkspur Pantry
   timezone: Europe/Dublin
@@ -166,13 +166,33 @@ params:
 - source: aoife.work.approval_limits_for_money
   name: refund_approval_limit
   value: 30000
-  comparison: at_or_above
+  comparison: strictly_above
+  versions:
+  - value: 30000
+    effective_from: '2000-01-01'
+    source: aoife.work.approval_limits_for_money
+  - value: 2000
+    effective_from: '2026-03-10'
+    source: change request
 - source: declan.work.kitchen_cutoff_deadlines
   name: cutoffs
   value:
     tue: Sunday 18:00
-    thu: Tuesday 18:00
+    thu: Tuesday 12:00
     sat: Thursday 18:00
+  versions:
+  - value:
+      tue: Sunday 18:00
+      thu: Tuesday 18:00
+      sat: Thursday 18:00
+    effective_from: '2000-01-01'
+    source: declan.work.kitchen_cutoff_deadlines
+  - value:
+      tue: Sunday 18:00
+      thu: Tuesday 12:00
+      sat: Thursday 18:00
+    effective_from: '2026-03-10'
+    source: change request
 - source: tomas.hint.office_customers
   name: office_prefix
   value: office-
@@ -215,6 +235,7 @@ rules:
   summary: Duplicate ticket merged into the earlier one, act once
 - source: declan.work.kitchen_cutoff_deadlines
   default: true
+  reason: delivery day assumed tue
   id: r_address_ok
   priority: 10
   kind: ticket.created
@@ -252,6 +273,7 @@ rules:
   summary: Address change to a person
 - source: brief
   default: true
+  reason: subscription id not on records
   id: r_subs_hand
   priority: 20
   kind: ticket.created
@@ -283,7 +305,7 @@ rules:
   - reply: missing_refund
     vars: {}
   - status: solved
-  summary: Refund missing item at meal price
+  summary: Refund missing item; Aoife approves above 20.00
 - source: aoife.work.spoiled_items_complaint
   id: r_spoiled_nophoto
   priority: 31
@@ -299,7 +321,7 @@ rules:
     vars: {}
   - status: pending
   summary: Ask for photo, no money
-- source: aoife.work.spoiled_items_complaint
+- source: change request
   id: r_spoiled_credit
   priority: 32
   kind: ticket.created
@@ -312,13 +334,13 @@ rules:
     - fact: missing_line
       present: true
   then:
-  - money: credit
+  - money: refund
     calc: line_refund
     approval: true
-  - reply: spoiled_credit
+  - reply: spoiled_refund
     vars: {}
   - status: solved
-  summary: Store credit for spoiled meal
+  summary: Refund spoiled meal to card (was store credit)
 - source: roisin.work.escalation_to_person
   id: r_catch
   priority: 99
@@ -368,7 +390,6 @@ effects:
     role: action.file
 approvals:
   param: refund_approval_limit
-  comparison: at_or_above
   subject_template: Refund for order {order_id}
   hold_template: approval_hold
   on_reject:
@@ -403,16 +424,11 @@ errors:
   read_retry_seconds: 30
   max_retries: 3
 open_questions:
-- Store credit approval limit not stated (only refunds 300.00 or more)
-- 'Channel for office approvals is #office-orders, accounts #accounts'
-- Exact weekly packing report format unknown
+- 'Approval channel #accounts, approver Aoife; limit now above 20.00 (2000 cents)'
+- Does the 20 limit also apply to spoiled-item refunds? Applied the same approval
+  path
 - Subscription id source for skip/pause/cancel/swap not in ticket payload
-- 'warn: default: effect refund: required argument reason of payments_refund has no
-  source; set to ''refund'' (D79 marked default, check it)'
-- 'warn: default: effect credit: required argument reason of payments_issue_credit
-  has no source; set to ''credit'' (D79 marked default, check it)'
-- 'warn: 10 interview ids removed from cites'
-- 'warn: rule r_duplicate: replies come before the merge, which closes the item'
+- Exact weekly packing report format unknown
 - 'warn: fact ''pause_weeks'' is defined but never used'
 - 'warn: rule r_office cites nothing'
 - 'warn: rule r_duplicate cites nothing'
@@ -423,3 +439,8 @@ open_questions:
 - 'warn: rule r_spoiled_nophoto cites nothing'
 - 'warn: rule r_spoiled_credit cites nothing'
 - 'warn: rule r_catch cites nothing'
+changelog:
+- version: 1.1.0
+  summary: Refund approval needed above 20.00 (was 300.00 or more); spoiled items
+    with photo refunded to card instead of credited; Thursday cutoff now Tuesday 12:00
+  source: change request
