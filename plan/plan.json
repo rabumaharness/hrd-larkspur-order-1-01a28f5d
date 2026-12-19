@@ -1,4 +1,5 @@
 {
+ "built_for": "1.1.0",
  "items": [
   {
    "hash": "53fe470fe88db9ae",
@@ -14,13 +15,18 @@
    "title": "Calc line_refund: Price of the picked order line (orders.lines price, text like 3.50) times 100 a…"
   },
   {
+   "attempts": 1,
+   "fallback": false,
    "hash": "b056a6860d81a901",
    "id": "templates",
    "issue": 2,
    "kind": "templates",
+   "models": [
+    "or-deepseek-v4-flash"
+   ],
    "name": "templates",
    "rules": [],
-   "status": "todo",
+   "status": "built",
    "title": "Reply templates (8)"
   },
   {
