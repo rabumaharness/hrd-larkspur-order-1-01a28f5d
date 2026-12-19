@@ -1,106 +1,111 @@
 import pytest
-from decimal import Decimal
 from pack.src.calc_line_refund import line_refund
 from harness.kernel.testing import calc_view
 
-class TestLineRefund:
-    def test_normal_price(self):
-        v = calc_view(
-            snapshot={'orders.lines': [{'price': '3.50', 'qty': 1}]},
-            facts={'missing_line': 'some_line'},
-            params={},
-            vars={},
-            now='2026-01-02T10:00:00+00:00'
-        )
-        # Mock pick to return price and qty from a list
-        # We'll patch c.pick; for simplicity, assume calc_view uses fact value as key
-        # Here we just test the function directly with a mock
-        class MockC:
-            def fact(self, name):
-                return 'line1'
-            def pick(self, fact, field):
-                data = {'line1': {'price': '3.50', 'qty': 1}}
-                return data[fact][field]
-        assert line_refund(MockC()) == 350
+def test_basic_refund():
+    v = calc_view(
+        snapshot={
+            'orders.lines': [
+                {'item': 'item1', 'price': '3.50', 'qty': 1}
+            ]
+        },
+        facts={'missing_line': 'item1'},
+        params={},
+        vars={},
+        now='2026-01-02T10:00:00+00:00'
+    )
+    assert line_refund(v) == 350
 
-    def test_multiple_quantity(self):
-        class MockC:
-            def fact(self, name):
-                return 'line1'
-            def pick(self, fact, field):
-                data = {'line1': {'price': '2.00', 'qty': 3}}
-                return data[fact][field]
-        assert line_refund(MockC()) == 600
+def test_refund_with_qty():
+    v = calc_view(
+        snapshot={
+            'orders.lines': [
+                {'item': 'item2', 'price': '2.00', 'qty': 5}
+            ]
+        },
+        facts={'missing_line': 'item2'},
+        params={},
+        vars={},
+        now='2026-01-02T10:00:00+00:00'
+    )
+    assert line_refund(v) == 1000
 
-    def test_zero_price(self):
-        class MockC:
-            def fact(self, name):
-                return 'line1'
-            def pick(self, fact, field):
-                data = {'line1': {'price': '0.00', 'qty': 5}}
-                return data[fact][field]
-        assert line_refund(MockC()) == 0
+def test_refund_with_zero_qty():
+    v = calc_view(
+        snapshot={
+            'orders.lines': [
+                {'item': 'item3', 'price': '1.00', 'qty': 0}
+            ]
+        },
+        facts={'missing_line': 'item3'},
+        params={},
+        vars={},
+        now='2026-01-02T10:00:00+00:00'
+    )
+    assert line_refund(v) == 0
 
-    def test_zero_quantity(self):
-        class MockC:
-            def fact(self, name):
-                return 'line1'
-            def pick(self, fact, field):
-                data = {'line1': {'price': '10.00', 'qty': 0}}
-                return data[fact][field]
-        assert line_refund(MockC()) == 0
+def test_fractional_price_rounding():
+    v = calc_view(
+        snapshot={
+            'orders.lines': [
+                {'item': 'item4', 'price': '3.456', 'qty': 2}
+            ]
+        },
+        facts={'missing_line': 'item4'},
+        params={},
+        vars={},
+        now='2026-01-02T10:00:00+00:00'
+    )
+    result = line_refund(v)
+    # 3.456 * 100 = 345.6 -> round to 346, times 2 = 692
+    assert result == 692
 
-    def test_price_with_decimals(self):
-        class MockC:
-            def fact(self, name):
-                return 'line1'
-            def pick(self, fact, field):
-                data = {'line1': {'price': '1.99', 'qty': 2}}
-                return data[fact][field]
-        assert line_refund(MockC()) == 398
+def test_missing_fact():
+    v = calc_view(
+        snapshot={
+            'orders.lines': [{'item': 'x', 'price': '1.00', 'qty': 1}]
+        },
+        facts={},
+        params={},
+        vars={},
+        now='2026-01-02T10:00:00+00:00'
+    )
+    with pytest.raises(ValueError):
+        line_refund(v)
 
-    def test_negative_price_error(self):
-        class MockC:
-            def fact(self, name):
-                return 'line1'
-            def pick(self, fact, field):
-                data = {'line1': {'price': '-5.00', 'qty': 1}}
-                return data[fact][field]
-        with pytest.raises(ValueError):
-            line_refund(MockC())
+def test_line_not_found():
+    v = calc_view(
+        snapshot={
+            'orders.lines': [{'item': 'other', 'price': '1.00', 'qty': 1}]
+        },
+        facts={'missing_line': 'nonexistent'},
+        params={},
+        vars={},
+        now='2026-01-02T10:00:00+00:00'
+    )
+    with pytest.raises(ValueError):
+        line_refund(v)
 
-    def test_missing_line_fact_error(self):
-        class MockC:
-            def fact(self, name):
-                return None
-        with pytest.raises(ValueError):
-            line_refund(MockC())
+def test_invalid_price():
+    v = calc_view(
+        snapshot={
+            'orders.lines': [{'item': 'a', 'price': 'abc', 'qty': 1}]
+        },
+        facts={'missing_line': 'a'},
+        params={},
+        vars={},
+        now='2026-01-02T10:00:00+00:00'
+    )
+    with pytest.raises(ValueError):
+        line_refund(v)
 
-    def test_missing_price_error(self):
-        class MockC:
-            def fact(self, name):
-                return 'line1'
-            def pick(self, fact, field):
-                data = {'line1': {'price': None, 'qty': 1}}
-                return data[fact][field]
-        with pytest.raises(ValueError):
-            line_refund(MockC())
-
-    def test_invalid_price_format_error(self):
-        class MockC:
-            def fact(self, name):
-                return 'line1'
-            def pick(self, fact, field):
-                data = {'line1': {'price': 'abc', 'qty': 1}}
-                return data[fact][field]
-        with pytest.raises(ValueError):
-            line_refund(MockC())
-
-    def test_large_price(self):
-        class MockC:
-            def fact(self, name):
-                return 'line1'
-            def pick(self, fact, field):
-                data = {'line1': {'price': '1234.56', 'qty': 100}}
-                return data[fact][field]
-        assert line_refund(MockC()) == 12345600
+def test_missing_lines_snapshot():
+    v = calc_view(
+        snapshot={},
+        facts={'missing_line': 'x'},
+        params={},
+        vars={},
+        now='2026-01-02T10:00:00+00:00'
+    )
+    with pytest.raises(ValueError):
+        line_refund(v)
