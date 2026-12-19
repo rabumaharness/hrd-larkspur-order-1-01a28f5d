@@ -1,0 +1,135 @@
+{
+ "own": {
+  "aoife": [
+   "approvals",
+   "fees",
+   "money_flow"
+  ],
+  "declan": [
+   "limits",
+   "systems",
+   "quirks"
+  ],
+  "roisin": [
+   "rules",
+   "replies",
+   "exceptions"
+  ],
+  "tomas": [
+   "reports",
+   "changes"
+  ]
+ },
+ "qs": [
+  {
+   "p": "roisin",
+   "q": "What are the exact customer service rules for handling skips, pauses, and cancellations?",
+   "t": "rules"
+  },
+  {
+   "p": "declan",
+   "q": "What are the strict kitchen cutoff times and system constraints for meal swaps and address changes?",
+   "t": "systems"
+  },
+  {
+   "p": "aoife",
+   "q": "What are the exact thresholds and rules for issuing refunds versus store credits for missing or spoiled items?",
+   "t": "money_flow"
+  },
+  {
+   "p": "tomas",
+   "q": "What specific data points and summary format must be included in the weekly packing report?",
+   "t": "reports"
+  }
+ ],
+ "reqs": [
+  {
+   "id": "Q1",
+   "t": "Handle ticket creation and end-to-end resolution for skips, pauses, cancels, address changes, and meal swaps."
+  },
+  {
+   "id": "Q2",
+   "t": "Process complaints regarding missing or spoiled items with appropriate credits or refunds."
+  },
+  {
+   "id": "Q3",
+   "t": "File the weekly packing report on Monday at 09:00."
+  },
+  {
+   "id": "Q4",
+   "t": "Respect kitchen cutoffs for all modification requests."
+  },
+  {
+   "id": "Q5",
+   "t": "Route financial transactions and sensitive actions through the required approval workflows."
+  }
+ ],
+ "sum": "Larkspur Pantry needs an automated box desk to handle customer tickets regarding skips, pauses, cancels, address changes, meal swaps, and missing or spoiled items. The system must interact with internal systems, respect packing cutoffs, and correctly manage kitchen reports, refunds, and credits through proper team approvals.",
+ "unk": [
+  "What are the exact approval limits for refunds and store credits?",
+  "Which channel should team chat notifications and approvals be posted to?",
+  "What is the exact format required for the weekly packing report?"
+ ],
+ "work": [
+  {
+   "p": "roisin",
+   "q": "When is skipping a subscription box allowed, until when, and what is the customer told?",
+   "s": "Skip subscription box"
+  },
+  {
+   "p": "roisin",
+   "q": "When is pausing a subscription allowed, until when, and what is the customer told?",
+   "s": "Pause subscription box"
+  },
+  {
+   "p": "roisin",
+   "q": "When is cancelling a subscription allowed, until when, and what is the customer told?",
+   "s": "Cancel subscription box"
+  },
+  {
+   "p": "declan",
+   "q": "When is changing an order address allowed, until when, and what is the customer told?",
+   "s": "Change delivery address"
+  },
+  {
+   "p": "declan",
+   "q": "When is swapping a meal in a subscription allowed, until when, and what is the customer told?",
+   "s": "Swap subscription meals"
+  },
+  {
+   "p": "aoife",
+   "q": "When are refunds or credits allowed for missing items, which amounts, and what is the customer told?",
+   "s": "Missing items complaint"
+  },
+  {
+   "p": "aoife",
+   "q": "When are refunds or credits allowed for spoiled items, which amounts, and what is the customer told?",
+   "s": "Spoiled items complaint"
+  },
+  {
+   "p": "tomas",
+   "q": "What numbers and summary does the weekly packing report contain, who receives it, and where is it filed?",
+   "s": "Weekly packing report"
+  },
+  {
+   "p": "aoife",
+   "q": "What are the approval limits and thresholds for issuing refunds and store credits?",
+   "s": "Approval limits for money"
+  },
+  {
+   "p": "roisin",
+   "q": "How should duplicate or repeated customer support requests be handled and merged?",
+   "s": "Duplicate and repeated requests"
+  },
+  {
+   "p": "roisin",
+   "q": "What specific customer issues or exceptions make a case go to a person instead of automated handling?",
+   "s": "Escalation to person"
+  },
+  {
+   "p": "declan",
+   "q": "What are the exact packing cutoff times for each delivery day and how are late requests handled?",
+   "s": "Kitchen cutoff deadlines"
+  }
+ ]
+}
