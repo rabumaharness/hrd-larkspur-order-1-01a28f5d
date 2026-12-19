@@ -1,36 +1,53 @@
 {
+ "built_for": "1.0.0",
  "items": [
   {
+   "attempts": 2,
    "hash": "53fe470fe88db9ae",
    "id": "calc:line_refund",
    "issue": 1,
    "kind": "calc",
+   "models": [
+    "or-deepseek-v4-flash",
+    "or-deepseek-v4-flash"
+   ],
    "name": "line_refund",
    "rules": [
     "r_missing_refund",
     "r_spoiled_credit"
    ],
-   "status": "todo",
+   "status": "built",
    "title": "Calc line_refund: Price of the picked order line (orders.lines price, text like 3.50) times 100 a…"
   },
   {
+   "attempts": 1,
+   "fallback": false,
    "hash": "9d5636b8824c5919",
    "id": "templates",
    "issue": 2,
    "kind": "templates",
+   "models": [
+    "or-deepseek-v4-flash"
+   ],
    "name": "templates",
    "rules": [],
-   "status": "todo",
+   "status": "built",
    "title": "Reply templates (8)"
   },
   {
+   "attempts": 3,
    "hash": "9224b167c7655274",
    "id": "job:packing_report",
    "issue": 3,
    "kind": "job",
+   "models": [
+    "or-deepseek-v4-flash",
+    "or-deepseek-v4-flash",
+    "or-deepseek-v4-pro"
+   ],
    "name": "packing_report",
    "rules": [],
-   "status": "todo",
+   "status": "unsupported",
    "title": "Schedule job packing_report (schedule.packing_report)"
   }
  ],
