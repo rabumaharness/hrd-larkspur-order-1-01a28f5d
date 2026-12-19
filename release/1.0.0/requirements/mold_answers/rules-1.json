@@ -1,0 +1,304 @@
+{
+ "mold": {
+  "rules": [
+   {
+    "id": "r_office",
+    "priority": 1,
+    "kind": "ticket.created",
+    "when": {
+     "all": [
+      {
+       "derive": "is_office",
+       "eq": true
+      },
+      {
+       "fact": "intent",
+       "ne": "other"
+      }
+     ]
+    },
+    "then": [
+     {
+      "handoff": "office customer: needs Tomas approval in #office-orders (tomas.hint.office_customers)"
+     }
+    ],
+    "cite": [
+     "tomas.hint.office_customers"
+    ],
+    "summary": "Office order {order_id}: hand off for office approval",
+    "source": "tomas.hint.office_customers"
+   },
+   {
+    "id": "r_duplicate",
+    "priority": 2,
+    "kind": "ticket.created",
+    "when": {
+     "var": "is_duplicate",
+     "present": true
+    },
+    "then": [
+     {
+      "effect": "merge",
+      "args": {
+       "into_ticket_id": {
+        "var": "is_duplicate"
+       }
+      }
+     },
+     {
+      "status": "closed"
+     }
+    ],
+    "cite": [
+     "roisin.work.duplicate_and_repeated_request"
+    ],
+    "summary": "Duplicate ticket merged into the earlier one, act once",
+    "source": "roisin.work.duplicate_and_repeated_request"
+   },
+   {
+    "id": "r_address_ok",
+    "priority": 10,
+    "kind": "ticket.created",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "change_address"
+      },
+      {
+       "fact": "new_address",
+       "present": true
+      },
+      {
+       "box_open": {
+        "day": {
+         "lit": "tue"
+        },
+        "cutoffs": {
+         "param": "cutoffs"
+        }
+       },
+       "eq": true
+      }
+     ]
+    },
+    "then": [
+     {
+      "effect": "update_address",
+      "args": {
+       "address": {
+        "fact": "new_address"
+       }
+      }
+     },
+     {
+      "reply": "address_changed",
+      "vars": {}
+     },
+     {
+      "status": "solved"
+     }
+    ],
+    "cite": [
+     "declan.work.kitchen_cutoff_deadlines"
+    ],
+    "summary": "Address updated before cutoff",
+    "source": "declan.work.kitchen_cutoff_deadlines",
+    "default": true
+   },
+   {
+    "id": "r_address_hand",
+    "priority": 11,
+    "kind": "ticket.created",
+    "when": {
+     "fact": "intent",
+     "eq": "change_address"
+    },
+    "then": [
+     {
+      "handoff": "address change: no new address stated or delivery day/cutoff unclear (declan.work.kitchen_cutoff_deadlines)"
+     }
+    ],
+    "cite": [
+     "declan.work.kitchen_cutoff_deadlines"
+    ],
+    "summary": "Address change to a person",
+    "source": "declan.work.kitchen_cutoff_deadlines"
+   },
+   {
+    "id": "r_subs_hand",
+    "priority": 20,
+    "kind": "ticket.created",
+    "when": {
+     "fact": "intent",
+     "in": [
+      "skip",
+      "pause",
+      "cancel",
+      "swap"
+     ]
+    },
+    "then": [
+     {
+      "handoff": "subscription id not available on ticket or order; needs a person (open question)"
+     }
+    ],
+    "cite": [
+     "roisin.work.skip_subscription_box"
+    ],
+    "summary": "Subscription change to a person",
+    "source": "brief",
+    "default": true
+   },
+   {
+    "id": "r_missing_refund",
+    "priority": 30,
+    "kind": "ticket.created",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "missing_items"
+      },
+      {
+       "fact": "missing_line",
+       "present": true
+      }
+     ]
+    },
+    "then": [
+     {
+      "money": "refund",
+      "calc": "line_refund",
+      "approval": true
+     },
+     {
+      "reply": "missing_refund",
+      "vars": {}
+     },
+     {
+      "status": "solved"
+     }
+    ],
+    "cite": [
+     "aoife.work.missing_items_complaint"
+    ],
+    "summary": "Refund missing item at meal price",
+    "source": "aoife.work.missing_items_complaint"
+   },
+   {
+    "id": "r_spoiled_nophoto",
+    "priority": 31,
+    "kind": "ticket.created",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "spoiled_items"
+      },
+      {
+       "fact": "has_photo",
+       "eq": false
+      }
+     ]
+    },
+    "then": [
+     {
+      "reply": "ask_photo",
+      "vars": {}
+     },
+     {
+      "status": "pending"
+     }
+    ],
+    "cite": [
+     "aoife.work.spoiled_items_complaint"
+    ],
+    "summary": "Ask for photo, no money",
+    "source": "aoife.work.spoiled_items_complaint"
+   },
+   {
+    "id": "r_spoiled_credit",
+    "priority": 32,
+    "kind": "ticket.created",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "spoiled_items"
+      },
+      {
+       "fact": "has_photo",
+       "eq": true
+      },
+      {
+       "fact": "missing_line",
+       "present": true
+      }
+     ]
+    },
+    "then": [
+     {
+      "money": "credit",
+      "calc": "line_refund",
+      "approval": true
+     },
+     {
+      "reply": "spoiled_credit",
+      "vars": {}
+     },
+     {
+      "status": "solved"
+     }
+    ],
+    "cite": [
+     "aoife.work.spoiled_items_complaint"
+    ],
+    "summary": "Store credit for spoiled meal",
+    "source": "aoife.work.spoiled_items_complaint"
+   },
+   {
+    "id": "r_catch",
+    "priority": 99,
+    "kind": "ticket.created",
+    "then": [
+     {
+      "handoff": "unclear request (roisin.work.escalation_to_person)"
+     }
+    ],
+    "cite": [
+     "roisin.work.escalation_to_person"
+    ],
+    "summary": "Catch-all hand-off",
+    "source": "roisin.work.escalation_to_person"
+   }
+  ],
+  "calcs": [
+   {
+    "name": "line_refund",
+    "inputs": [
+     "missing_line"
+    ],
+    "returns": "cents",
+    "spec": "Price of the picked order line (orders.lines price, text like 3.50) times 100 as integer cents, times qty of that line",
+    "examples": [
+     {
+      "in": {
+       "price": "3.50",
+       "qty": 1
+      },
+      "out": 350
+     }
+    ]
+   }
+  ],
+  "facts": [],
+  "params": [],
+  "derive": {}
+ },
+ "bind": {},
+ "caps": {
+  "refund": "payments.remaining",
+  "credit": "payments.remaining"
+ }
+}
